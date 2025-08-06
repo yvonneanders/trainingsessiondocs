@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Training Documents Download</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom styles for better UI feedback */
+        .file-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .btn:hover {
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-5xl">
+
+        <!-- Header Section -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-900">Training Session Resources</h1>
+            <p class="mt-2 text-lg text-gray-600">Add your files below to make them available for download.</p>
+        </header>
+
+        <!-- File Upload Section -->
+        <div class="bg-white p-6 rounded-xl shadow-md mb-8">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Add Files to the Download List</h2>
+            <!-- Hidden file input, triggered by the button -->
+            <input type="file" id="fileInput" multiple class="hidden">
+            <!-- Styled button to trigger the file input -->
+            <button id="addFileBtn" class="btn w-full bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 flex items-center justify-center space-x-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                <span>Choose Files to Add</span>
+            </button>
+             <p class="text-xs text-gray-500 mt-3 text-center">Note: Files are not uploaded to a server. They are only available in this browser session. Refreshing the page will clear the list.</p>
+        </div>
+
+        <!-- File List Section -->
+        <div id="fileListContainer">
+            <h2 class="text-2xl font-bold mb-4 text-gray-900 border-b pb-2">Available Documents</h2>
+            <div id="fileList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- File cards will be injected here by JavaScript -->
+                <div id="noFilesMessage" class="col-span-full text-center py-12 bg-gray-100 rounded-lg">
+                    <p class="text-gray-500">No files have been added yet.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions Section -->
+        <div class="mt-12 bg-white p-6 rounded-xl shadow-md">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">📄 How to Download</h2>
+            <div class="space-y-4 text-gray-700">
+                <p><strong>Step 1:</strong> Find the file you need in the "Available Documents" section above.</p>
+                <p><strong>Step 2:</strong> Click the <span class="inline-block bg-green-500 text-white font-bold py-1 px-3 rounded-md text-sm">Download</span> button next to the file name.</p>
+                <p><strong>Step 3:</strong> Your browser will download the file. It will usually be saved to your "Downloads" folder.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const addFileBtn = document.getElementById('addFileBtn');
+            const fileInput = document.getElementById('fileInput');
+            const fileList = document.getElementById('fileList');
+            const noFilesMessage = document.getElementById('noFilesMessage');
+
+            // This array will hold the File objects in memory
+            let uploadedFiles = [];
+
+            // Trigger the hidden file input when the styled button is clicked
+            addFileBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+
+            // Handle file selection
+            fileInput.addEventListener('change', (event) => {
+                const files = event.target.files;
+                if (files.length > 0) {
+                    // Hide the initial "no files" message if it's visible
+                    if (noFilesMessage) {
+                        noFilesMessage.style.display = 'none';
+                    }
+                    // Add new files to our array and update the UI
+                    for (const file of files) {
+                        uploadedFiles.push(file);
+                        createFileCard(file);
+                    }
+                }
+                // Reset the input value to allow selecting the same file again
+                fileInput.value = '';
+            });
+
+            /**
+             * Formats file size into a readable format (KB, MB, etc.)
+             * @param {number} bytes - The file size in bytes.
+             * @returns {string} - The formatted file size.
+             */
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            /**
+             * Creates and appends a file card to the list.
+             * @param {File} file - The file object to display.
+             */
+            function createFileCard(file) {
+                // Create a unique ID for the card element based on file properties
+                const fileId = `file-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9]/g, '')}`;
+
+                const card = document.createElement('div');
+                card.id = fileId;
+                card.className = 'file-card bg-white p-4 rounded-lg shadow-sm border border-gray-200 flex flex-col justify-between transition-all duration-300';
+
+                // Create the file info section
+                const fileInfo = document.createElement('div');
+                fileInfo.innerHTML = `
+                    <h3 class="font-bold text-lg text-gray-900 truncate">${file.name}</h3>
+                    <p class="text-sm text-gray-500">${formatFileSize(file.size)}</p>
+                `;
+
+                // Create the action buttons section
+                const actions = document.createElement('div');
+                actions.className = 'mt-4 flex items-center space-x-2';
+                
+                // --- Download Button ---
+                const downloadBtn = document.createElement('button');
+                downloadBtn.className = 'btn flex-1 bg-green-500 text-white font-bold py-2 px-4 rounded-md hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-400 flex items-center justify-center space-x-1';
+                downloadBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                    <span>Download</span>
+                `;
+                downloadBtn.onclick = () => {
+                    // Create a temporary URL for the file blob
+                    const url = URL.createObjectURL(file);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = file.name; // Set the filename for download
+                    document.body.appendChild(a);
+                    a.click();
+                    // Clean up by revoking the object URL
+                    window.URL.revokeObjectURL(url);
+                    a.remove();
+                };
+
+                // --- Delete Button ---
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'btn bg-red-500 text-white font-bold p-2 rounded-md hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-400';
+                deleteBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>`;
+                deleteBtn.onclick = () => {
+                    // Remove the file from the array
+                    uploadedFiles = uploadedFiles.filter(f => f !== file);
+                    // Remove the card from the DOM
+                    card.remove();
+                    // Show the "no files" message if the list is empty
+                    if (uploadedFiles.length === 0 && noFilesMessage) {
+                        noFilesMessage.style.display = 'block';
+                    }
+                };
+                
+                actions.appendChild(downloadBtn);
+                actions.appendChild(deleteBtn);
+
+                card.appendChild(fileInfo);
+                card.appendChild(actions);
+                fileList.appendChild(card);
+            }
+        });
+    </script>
+
+</body>
+</html>
